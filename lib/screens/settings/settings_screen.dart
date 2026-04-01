@@ -7,6 +7,7 @@ import '../../utils/constants.dart';
 import '../../utils/time_utils.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../services/notification_service.dart';
+import 'backup_setting_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   final Isar isar;
@@ -65,17 +66,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _buildNotificationTile(),
           const Divider(height: 1),
 
+          _buildSectionHeader('Email and Cloud Backup'),
+          _buildBackupTile(),
+          const Divider(height: 1),
+
           _buildSectionHeader('About'),
           _buildAboutTile(),
           _showAbout(),
           _buildVersionTile(),
-
-          
         ],
       ),
     );
   }
-
 
   Widget _buildSectionHeader(String title) {
     return Padding(
@@ -140,6 +142,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  Widget _buildBackupTile() {
+    return ListTile(
+      leading: const Icon(Icons.cloud_upload, color: AppColors.primaryColor),
+      title: const Text('Backup & Sync'),
+      subtitle: const Text('Manage email and cloud backups'),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) => BackupSettingsScreen(
+              isar: widget.isar,
+              userSettings: widget.userSettings,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildAboutTile() {
     return ListTile(
       leading: const Icon(Icons.info),
@@ -170,6 +191,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
     );
   }
+
   Future<bool> _showChangeWarning(String settingName) async {
     final result = await showDialog<bool>(
       context: context,
@@ -187,9 +209,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.orange,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
             child: const Text('Continue'),
           ),
         ],
@@ -354,9 +374,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     final updatedSettings = ref.read(userSettingsProvider);
     if (updatedSettings != null) {
-      await NotificationService().scheduleNotifications(
-        updatedSettings,
-      );
+      await NotificationService().scheduleNotifications(updatedSettings);
     }
   }
 
@@ -458,9 +476,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     final updatedSettings = ref.read(userSettingsProvider);
     if (updatedSettings != null) {
-      await NotificationService().scheduleNotifications(
-        updatedSettings,
-      );
+      await NotificationService().scheduleNotifications(updatedSettings);
     }
   }
 
@@ -525,9 +541,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           .updateNotificationFrequency(result);
       final updatedSettings = ref.read(userSettingsProvider);
       if (updatedSettings != null) {
-        await NotificationService().scheduleNotifications(
-          updatedSettings,
-        );
+        await NotificationService().scheduleNotifications(updatedSettings);
       }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

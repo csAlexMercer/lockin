@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:lockedin/services/app_user_service.dart';
+import 'package:lockedin/services/registry_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'providers/user_settings_provider.dart';
 import 'utils/constants.dart';
 import 'providers/database_provider.dart';
@@ -29,6 +33,7 @@ final startupFlowProvider = FutureProvider<UserSettings?>((ref) async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   await NotificationService().initialize();
 
   runApp(const ProviderScope(child: MyApp()));
@@ -67,11 +72,16 @@ class _AppInitializerState extends State<AppInitializer> {
   bool _didScheduleNotifications = false;
 
   @override
+  void initState() {
+    super.initState();
+    _processPendingRegistry();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Consumer(
       builder: (context, ref, child) {
         final startupSettingsAsync = ref.watch(startupFlowProvider);
-
         return startupSettingsAsync.when(
           data: (startupSettings) {
             if (startupSettings == null) {
@@ -120,5 +130,17 @@ class _AppInitializerState extends State<AppInitializer> {
     }
     await notificationService.scheduleNotifications(settings);
     await notificationService.scheduleSaturdayReminder();
+  }
+
+  Future<void> _processPendingRegistry() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final appUserService = AppUserService(prefs);
+      final registryService = RegistryService(appUserService, prefs);
+
+      await registryService.processPendingRegistry();
+    } catch (e) {
+      print('Error processing pending registry: $e');
+    }
   }
 }

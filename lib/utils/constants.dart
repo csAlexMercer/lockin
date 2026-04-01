@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppConstants {
-  static const String appName = 'LockedIn';
+  static const String appName = 'LockIn';
   static const String appIconPath = 'assets/logo.png';
   static const List<int> slabDurations = [
     10,

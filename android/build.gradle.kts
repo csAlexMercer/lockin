@@ -2,6 +2,10 @@ plugins {
     id("com.google.gms.google-services") version "4.4.2" apply false
 }
 
+extra["FlutterFire"] = mapOf(
+    "FirebaseSDKVersion" to "32.8.0",
+)
+
 allprojects {
     repositories {
         google()

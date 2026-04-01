@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../auth/restore_screen.dart';
 import '../../utils/constants.dart';
 
 class NameInputScreen extends StatefulWidget {
@@ -47,23 +48,23 @@ class _NameInputScreenState extends State<NameInputScreen> {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 42),
-                    Image.asset(
-                      AppConstants.appIconPath,
-                      width: 170,
-                      height: 170,
-                      // color: AppColors.primaryColor,
-                    ),
-                    const SizedBox(height: 22),
+                    // const SizedBox(height: 42),
+                    // Image.asset(
+                    //   AppConstants.appIconPath,
+                    //   width: 170,
+                    //   height: 170,
+                    //   // color: AppColors.primaryColor,
+                    // ),
+                    const SizedBox(height: 120),
                     Text(
-                      'Welcome to ${AppConstants.appName}',
+                      'Welcome to LockIn',
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 80),
+                    const SizedBox(height: 140),
                     Text(
                       'Let\'s get started by knowing your name',
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -102,6 +103,22 @@ class _NameInputScreenState extends State<NameInputScreen> {
                       child: const Text(
                         'Continue',
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    const SizedBox(height: 250),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const RestoreScreen(),
+                          ),
+                        );
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.white70,
+                      ),
+                      child: const Text(
+                        'Already a verified user?Restore your history',
                       ),
                     ),
                   ],

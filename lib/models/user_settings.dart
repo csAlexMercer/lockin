@@ -14,6 +14,10 @@ class UserSettings {
   late String notificationFrequency;
   late DateTime onboardingCompletedAt;
 
+  late bool backupEnabled;
+  late DateTime? lastBackupTime;
+  late String? cloudEmail;
+
   String get wakingStartTime {
     final hours = wakingStartMinutes ~/ 60;
     final minutes = wakingStartMinutes % 60;

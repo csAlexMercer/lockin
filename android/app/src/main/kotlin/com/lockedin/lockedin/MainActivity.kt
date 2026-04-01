@@ -1,4 +1,4 @@
-package com.lockedin.app
+package com.lockin.amp
 
 import io.flutter.embedding.android.FlutterActivity
 

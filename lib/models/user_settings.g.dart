@@ -17,53 +17,68 @@ const UserSettingsSchema = CollectionSchema(
   name: r'UserSettings',
   id: 4939698790990493221,
   properties: {
-    r'name': PropertySchema(
+    r'backupEnabled': PropertySchema(
       id: 0,
+      name: r'backupEnabled',
+      type: IsarType.bool,
+    ),
+    r'cloudEmail': PropertySchema(
+      id: 1,
+      name: r'cloudEmail',
+      type: IsarType.string,
+    ),
+    r'lastBackupTime': PropertySchema(
+      id: 2,
+      name: r'lastBackupTime',
+      type: IsarType.dateTime,
+    ),
+    r'name': PropertySchema(
+      id: 3,
       name: r'name',
       type: IsarType.string,
     ),
     r'notificationFrequency': PropertySchema(
-      id: 1,
+      id: 4,
       name: r'notificationFrequency',
       type: IsarType.string,
     ),
     r'onboardingCompletedAt': PropertySchema(
-      id: 2,
+      id: 5,
       name: r'onboardingCompletedAt',
       type: IsarType.dateTime,
     ),
     r'slabDurationMinutes': PropertySchema(
-      id: 3,
+      id: 6,
       name: r'slabDurationMinutes',
       type: IsarType.long,
     ),
     r'totalSlabsPerDay': PropertySchema(
-      id: 4,
+      id: 7,
       name: r'totalSlabsPerDay',
       type: IsarType.long,
     ),
     r'totalWakingMinutes': PropertySchema(
-      id: 5,
+      id: 8,
       name: r'totalWakingMinutes',
       type: IsarType.long,
     ),
     r'wakingEndMinutes': PropertySchema(
-      id: 6,
+      id: 9,
       name: r'wakingEndMinutes',
       type: IsarType.long,
     ),
     r'wakingEndTime': PropertySchema(
-      id: 7,
+      id: 10,
       name: r'wakingEndTime',
       type: IsarType.string,
     ),
     r'wakingStartMinutes': PropertySchema(
-      id: 8,
+      id: 11,
       name: r'wakingStartMinutes',
       type: IsarType.long,
     ),
     r'wakingStartTime': PropertySchema(
-      id: 9,
+      id: 12,
       name: r'wakingStartTime',
       type: IsarType.string,
     )
@@ -88,6 +103,12 @@ int _userSettingsEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  {
+    final value = object.cloudEmail;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.name.length * 3;
   bytesCount += 3 + object.notificationFrequency.length * 3;
   bytesCount += 3 + object.wakingEndTime.length * 3;
@@ -101,16 +122,19 @@ void _userSettingsSerialize(
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  writer.writeString(offsets[0], object.name);
-  writer.writeString(offsets[1], object.notificationFrequency);
-  writer.writeDateTime(offsets[2], object.onboardingCompletedAt);
-  writer.writeLong(offsets[3], object.slabDurationMinutes);
-  writer.writeLong(offsets[4], object.totalSlabsPerDay);
-  writer.writeLong(offsets[5], object.totalWakingMinutes);
-  writer.writeLong(offsets[6], object.wakingEndMinutes);
-  writer.writeString(offsets[7], object.wakingEndTime);
-  writer.writeLong(offsets[8], object.wakingStartMinutes);
-  writer.writeString(offsets[9], object.wakingStartTime);
+  writer.writeBool(offsets[0], object.backupEnabled);
+  writer.writeString(offsets[1], object.cloudEmail);
+  writer.writeDateTime(offsets[2], object.lastBackupTime);
+  writer.writeString(offsets[3], object.name);
+  writer.writeString(offsets[4], object.notificationFrequency);
+  writer.writeDateTime(offsets[5], object.onboardingCompletedAt);
+  writer.writeLong(offsets[6], object.slabDurationMinutes);
+  writer.writeLong(offsets[7], object.totalSlabsPerDay);
+  writer.writeLong(offsets[8], object.totalWakingMinutes);
+  writer.writeLong(offsets[9], object.wakingEndMinutes);
+  writer.writeString(offsets[10], object.wakingEndTime);
+  writer.writeLong(offsets[11], object.wakingStartMinutes);
+  writer.writeString(offsets[12], object.wakingStartTime);
 }
 
 UserSettings _userSettingsDeserialize(
@@ -120,13 +144,16 @@ UserSettings _userSettingsDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = UserSettings();
+  object.backupEnabled = reader.readBool(offsets[0]);
+  object.cloudEmail = reader.readStringOrNull(offsets[1]);
   object.id = id;
-  object.name = reader.readString(offsets[0]);
-  object.notificationFrequency = reader.readString(offsets[1]);
-  object.onboardingCompletedAt = reader.readDateTime(offsets[2]);
-  object.slabDurationMinutes = reader.readLong(offsets[3]);
-  object.wakingEndMinutes = reader.readLong(offsets[6]);
-  object.wakingStartMinutes = reader.readLong(offsets[8]);
+  object.lastBackupTime = reader.readDateTimeOrNull(offsets[2]);
+  object.name = reader.readString(offsets[3]);
+  object.notificationFrequency = reader.readString(offsets[4]);
+  object.onboardingCompletedAt = reader.readDateTime(offsets[5]);
+  object.slabDurationMinutes = reader.readLong(offsets[6]);
+  object.wakingEndMinutes = reader.readLong(offsets[9]);
+  object.wakingStartMinutes = reader.readLong(offsets[11]);
   return object;
 }
 
@@ -138,24 +165,30 @@ P _userSettingsDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readString(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 1:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 2:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 3:
-      return (reader.readLong(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 4:
-      return (reader.readLong(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 5:
-      return (reader.readLong(offset)) as P;
+      return (reader.readDateTime(offset)) as P;
     case 6:
       return (reader.readLong(offset)) as P;
     case 7:
-      return (reader.readString(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 8:
       return (reader.readLong(offset)) as P;
     case 9:
+      return (reader.readLong(offset)) as P;
+    case 10:
+      return (reader.readString(offset)) as P;
+    case 11:
+      return (reader.readLong(offset)) as P;
+    case 12:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -256,6 +289,170 @@ extension UserSettingsQueryWhere
 
 extension UserSettingsQueryFilter
     on QueryBuilder<UserSettings, UserSettings, QFilterCondition> {
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      backupEnabledEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'backupEnabled',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      cloudEmailIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'cloudEmail',
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      cloudEmailIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'cloudEmail',
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      cloudEmailEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cloudEmail',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      cloudEmailGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'cloudEmail',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      cloudEmailLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'cloudEmail',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      cloudEmailBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'cloudEmail',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      cloudEmailStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'cloudEmail',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      cloudEmailEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'cloudEmail',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      cloudEmailContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'cloudEmail',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      cloudEmailMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'cloudEmail',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      cloudEmailIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cloudEmail',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      cloudEmailIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'cloudEmail',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition> idEqualTo(
       Id value) {
     return QueryBuilder.apply(this, (query) {
@@ -301,6 +498,80 @@ extension UserSettingsQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
         property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      lastBackupTimeIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'lastBackupTime',
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      lastBackupTimeIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'lastBackupTime',
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      lastBackupTimeEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'lastBackupTime',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      lastBackupTimeGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'lastBackupTime',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      lastBackupTimeLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'lastBackupTime',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterFilterCondition>
+      lastBackupTimeBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'lastBackupTime',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
@@ -1197,6 +1468,46 @@ extension UserSettingsQueryLinks
 
 extension UserSettingsQuerySortBy
     on QueryBuilder<UserSettings, UserSettings, QSortBy> {
+  QueryBuilder<UserSettings, UserSettings, QAfterSortBy> sortByBackupEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'backupEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterSortBy>
+      sortByBackupEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'backupEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterSortBy> sortByCloudEmail() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cloudEmail', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterSortBy>
+      sortByCloudEmailDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cloudEmail', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterSortBy>
+      sortByLastBackupTime() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastBackupTime', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterSortBy>
+      sortByLastBackupTimeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastBackupTime', Sort.desc);
+    });
+  }
+
   QueryBuilder<UserSettings, UserSettings, QAfterSortBy> sortByName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.asc);
@@ -1337,6 +1648,32 @@ extension UserSettingsQuerySortBy
 
 extension UserSettingsQuerySortThenBy
     on QueryBuilder<UserSettings, UserSettings, QSortThenBy> {
+  QueryBuilder<UserSettings, UserSettings, QAfterSortBy> thenByBackupEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'backupEnabled', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterSortBy>
+      thenByBackupEnabledDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'backupEnabled', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterSortBy> thenByCloudEmail() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cloudEmail', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterSortBy>
+      thenByCloudEmailDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cloudEmail', Sort.desc);
+    });
+  }
+
   QueryBuilder<UserSettings, UserSettings, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -1346,6 +1683,20 @@ extension UserSettingsQuerySortThenBy
   QueryBuilder<UserSettings, UserSettings, QAfterSortBy> thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterSortBy>
+      thenByLastBackupTime() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastBackupTime', Sort.asc);
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QAfterSortBy>
+      thenByLastBackupTimeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'lastBackupTime', Sort.desc);
     });
   }
 
@@ -1489,6 +1840,27 @@ extension UserSettingsQuerySortThenBy
 
 extension UserSettingsQueryWhereDistinct
     on QueryBuilder<UserSettings, UserSettings, QDistinct> {
+  QueryBuilder<UserSettings, UserSettings, QDistinct>
+      distinctByBackupEnabled() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'backupEnabled');
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QDistinct> distinctByCloudEmail(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cloudEmail', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<UserSettings, UserSettings, QDistinct>
+      distinctByLastBackupTime() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'lastBackupTime');
+    });
+  }
+
   QueryBuilder<UserSettings, UserSettings, QDistinct> distinctByName(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -1568,6 +1940,25 @@ extension UserSettingsQueryProperty
   QueryBuilder<UserSettings, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<UserSettings, bool, QQueryOperations> backupEnabledProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'backupEnabled');
+    });
+  }
+
+  QueryBuilder<UserSettings, String?, QQueryOperations> cloudEmailProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cloudEmail');
+    });
+  }
+
+  QueryBuilder<UserSettings, DateTime?, QQueryOperations>
+      lastBackupTimeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'lastBackupTime');
     });
   }
 

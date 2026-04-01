@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:lockedin/models/user_settings.dart';
 import 'package:lockedin/providers/user_settings_provider.dart';
+import 'package:lockedin/services/app_user_service.dart';
+import 'package:lockedin/services/registry_service.dart';
+import 'package:lockedin/screens/onboarding/email_input_screen.dart';
 import 'package:lockedin/screens/onboarding/name_input_screen.dart';
 import 'package:lockedin/screens/onboarding/slab_duration_screen.dart';
 import 'package:lockedin/screens/onboarding/waking_hours_screen.dart';
@@ -23,6 +27,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int? _wakingStartMinutes;
   int? _wakingEndMinutes;
   int? _slabDurationMinutes;
+  String? _email;
 
   @override
   void dispose() {
@@ -31,7 +36,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _nextPage() {
-    if (_currentPage < 2) {
+    if (_currentPage < 3) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -63,10 +68,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ..wakingEndMinutes = _wakingEndMinutes!
       ..slabDurationMinutes = _slabDurationMinutes!
       ..notificationFrequency = AppConstants.defaultNotificationFrequency
+      ..backupEnabled = false
+      ..lastBackupTime = null
+      ..cloudEmail = _email
       ..onboardingCompletedAt = DateTime.now();
 
     try {
       await ref.read(userSettingsProvider.notifier).saveSettings(settings);
+
+      final prefs = await SharedPreferences.getInstance();
+      final appUserService = AppUserService(prefs);
+      final registryService = RegistryService(appUserService, prefs);
+
+      registryService
+          .createRegistryAfterOnboarding(name: _name!, email: _email)
+          .catchError((e) {
+            print('Registry creation queued due to: $e');
+          });
     } finally {
       if (mounted) {
         setState(() {
@@ -104,6 +122,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   _nextPage();
                 },
               ),
+              EmailInputScreen(
+                userName: _name ?? 'there',
+                onComplete: (email) {
+                  _email = email;
+                  _nextPage();
+                },
+              ),
             ],
           ),
           if (_isCompleting)
@@ -111,8 +136,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               color: Color(0x66000000),
               child: Center(child: CircularProgressIndicator()),
             ),
-          ]  
-        ),
-      );
+        ],
+      ),
+    );
   }
 }
